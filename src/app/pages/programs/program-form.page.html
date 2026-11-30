@@ -1,0 +1,126 @@
+<app-header display="full" backButton="true"></app-header>
+<ion-content>
+  <ion-grid>
+    <ion-row class="ion-justify-content-center">
+      <ion-col size-xs="12" size-md="9" size-lg="6">
+        <div class="section-header">
+          <h1>Proponer un programa</h1>
+          <p>Completa los datos para un programa nuevo o una sugerencia de modificación.</p>
+        </div>
+
+        <form [formGroup]="form" (ngSubmit)="submit()" *ngIf="!( success || fail )">
+          <ion-item>
+            <ion-label>Tipo de propuesta</ion-label>
+            <ion-select formControlName="operation">
+              <ion-select-option value="create">Nuevo programa</ion-select-option>
+              <ion-select-option value="update">Modificar un programa existente</ion-select-option>
+            </ion-select>
+          </ion-item>
+
+          <ng-container *ngIf="form.get('operation').value === 'update'">
+            <p *ngIf="loadingPrograms">Cargando programas...</p>
+            <div *ngIf="programsError" role="alert">
+              <p>No se pudieron cargar los programas.</p>
+              <ion-button type="button" (click)="loadPrograms()">Reintentar</ion-button>
+            </div>
+            <p *ngIf="!loadingPrograms && !programsError && !programs.length">No hay programas disponibles.</p>
+            <ion-item *ngIf="!loadingPrograms && !programsError && programs.length">
+              <ion-label>Programa a modificar</ion-label>
+              <ion-select formControlName="program_id" placeholder="Selecciona un programa">
+                <ion-select-option *ngFor="let program of programs" [value]="program.id">
+                  {{ program.name || ('Programa ' + program.id) }}
+                </ion-select-option>
+              </ion-select>
+            </ion-item>
+          </ng-container>
+
+          <div formGroupName="program"
+            *ngIf="form.get('operation').value === 'create' || form.get('program_id').value">
+            <ion-item *ngFor="let field of textFields">
+              <ion-label position="floating">{{ field.label }}{{ field.name === 'name' ? ' *' : '' }}</ion-label>
+              <ion-input *ngIf="!field.multiline" [formControlName]="field.name" type="text"></ion-input>
+              <ion-textarea *ngIf="field.multiline" [formControlName]="field.name" autoGrow="true"></ion-textarea>
+            </ion-item>
+            <small class="error" *ngIf="form.get('program.name').touched && form.get('program.name').invalid">
+              Ingresa el nombre del programa.
+            </small>
+            <ion-item>
+              <ion-label>País *</ion-label>
+              <ion-select formControlName="country_id" placeholder="Selecciona un país">
+                <ion-select-option [value]="1">Uruguay</ion-select-option>
+                <ion-select-option [value]="2">Colombia</ion-select-option>
+              </ion-select>
+            </ion-item>
+            <small class="error" *ngIf="form.get('program.country_id').touched && form.get('program.country_id').invalid">
+              Selecciona un país válido.
+            </small>
+            <ion-item>
+              <ion-label>Categoría (opcional)</ion-label>
+              <ion-select formControlName="tag_id" placeholder="Selecciona una categoría">
+                <ion-select-option [value]="null">(ninguna)</ion-select-option>
+                <ion-select-option *ngFor="let tag of tags" [value]="tag.id">
+                  {{ tag.name }}
+                </ion-select-option>
+              </ion-select>
+            </ion-item>
+          </div>
+
+
+          <div class="containers-section" *ngIf="form.get('operation').value === 'create' || form.get('program_id').value">
+            <ion-item-divider></ion-item-divider>
+            <div class="containers-content">
+              <p class="template-description">
+                Descargue la plantilla para enviar los datos de los contenedores asociados al programa
+              </p>
+              <ion-button expand="block" fill="outline" type="button" (click)="downloadTemplate()">
+                <ion-icon name="download" slot="start"></ion-icon>
+                Descargar plantilla
+              </ion-button>
+
+              <div class="file-upload-section">
+                <input
+                  #fileInput
+                  type="file"
+                  accept=".xlsx,.csv"
+                  (change)="onFileSelected($event)"
+                  style="display: none;"
+                />
+                <ion-button expand="block" fill="outline" type="button" (click)="fileInput.click()">
+                  <ion-icon name="cloud-upload" slot="start"></ion-icon>
+                  Cargar archivo con datos
+                </ion-button>
+
+                <div *ngIf="fileUploadError" role="alert" class="error-message">
+                  {{ fileUploadError }}
+                </div>
+
+                <div *ngIf="uploadedFile" class="uploaded-file-info">
+                  <ion-icon name="checkmark-circle" class="success-icon"></ion-icon>
+                  <span class="file-name">{{ uploadedFile.name }}</span>
+                  <ion-button type="button" fill="clear" size="small" (click)="clearUploadedFile()">
+                    <ion-icon name="close" slot="icon-only"></ion-icon>
+                  </ion-button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <ion-button type="submit" class="submit"
+            [disabled]="form.invalid || (form.get('operation').value === 'update' && loadingPrograms)">
+            Enviar los datos del programa
+          </ion-button>
+        </form>
+        <div *ngIf="success">
+          <h3>Se ha enviado exitosamente</h3>
+          <p>Tu propuesta de programa ha sido ingresada en nuestro sistema. En breve te estará llegando un correo de confirmación. Nuestro equipo se estará comunicando contigo para revisar los detalles. Muchas gracias por tu aporte.</p>
+          <ion-button class="submit" [routerLink]='[session.homeUrl]'>Volver al inicio</ion-button>
+        </div>
+        <div *ngIf="fail">
+          <h3>No hemos podido enviar tu propuesta</h3>
+          <p>Por favor escríbenos a <a href="mailto:devops@data.org.uy">devops@data.org.uy</a> y explícanos lo que pasa. Valoramos mucho tu esfuerzo y te pedimos disculpas por las molestias ocasionadas. Muchas gracias</p>
+          <ion-button class="submit" (click)="reload()">Volver a intentarlo</ion-button>
+          <ion-button class="submit" [routerLink]='[session.homeUrl]'>Ir al inicio</ion-button>
+        </div>
+      </ion-col>
+    </ion-row>
+  </ion-grid>
+</ion-content>
