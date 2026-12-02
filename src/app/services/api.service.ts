@@ -344,7 +344,7 @@ export class ApiService<T=any> {
   }
   //Address search
   getAddressLocation(str: string) {
-    return  this.request.get(environment.geocoder + "search?q="+str+','+this.session.country+'&countrycodes='+environment[this.session.country].code+'&addressdetails=1&format=json').pipe(map(
+    return  this.request.get(environment.geocoder + "search?q="+str+','+this.session.country+'&countrycodes='+environment[this.session.country].code+'&addressdetails=1&format=json&layer=address').pipe(map(
       (result: any[]) => {
         if (result.length) {
           return this.formatAddressOptions(result);
@@ -362,6 +362,25 @@ export class ApiService<T=any> {
   addresses.forEach( (option: any) => {
     // console.log(option);
     let name = ''
+    let type = option.addresstype
+    switch(option.addresstype) {
+      case 'tourism':
+        type = 'Lugar'  
+      break
+      case 'highway':
+      case 'residential':
+        type = 'Calle'
+      break
+      case 'locality':
+        type = 'Localidad'
+      break
+      case 'state':
+        type = 'Departamento'
+      break
+      case 'city':
+        type = 'Ciudad'
+      break
+    }
     name += option.address.hasOwnProperty('amenity') ? option.address.amenity + ', ' : ''
     if (option.address.hasOwnProperty('road') && option.address.road != option.address.country){
        name += option.address.road
@@ -370,10 +389,11 @@ export class ApiService<T=any> {
     name += option.address.hasOwnProperty('suburb') ? option.address.suburb + ', ' : ''
     name += option.address.hasOwnProperty('town') ? option.address.town + ', ' : ''
     name += option.address.hasOwnProperty('city') ? option.address.city + ', ' : ''
+    name += option.address.hasOwnProperty('locality') ? option.address.locality + ', ' : ''
     name += option.address.state
     res.push({
       id: option.place_id,
-      type: option.class,
+      type: type,
       name:  name,
       class: 'address',
       bbox: [
