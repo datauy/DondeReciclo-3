@@ -242,6 +242,13 @@ export class ApiService<T=any> {
       }
     ));
   }
+  getProgramSubs(id: string) {
+    return  this.request.get(environment.backend + "program/"+id+"?version="+environment.apiVersion).pipe(map(
+      (subs: any) => {
+        return subs;
+      }
+    ));
+  }
   getSubContainers(subs: string) {
     return  this.request.get(environment.backend + "subprogram_containers?version="+environment.apiVersion+"&sub_ids="+subs).pipe(map(
       (result: Container[]) => {
@@ -337,7 +344,7 @@ export class ApiService<T=any> {
   }
   //Address search
   getAddressLocation(str: string) {
-    return  this.request.get(environment.geocoder + "search?q="+str+','+this.session.country+'&countrycodes='+environment[this.session.country].code+'&format=json').pipe(map(
+    return  this.request.get(environment.geocoder + "search?q="+str+','+this.session.country+'&countrycodes='+environment[this.session.country].code+'&addressdetails=1&format=json').pipe(map(
       (result: any[]) => {
         if (result.length) {
           return this.formatAddressOptions(result);
@@ -351,12 +358,23 @@ export class ApiService<T=any> {
   //
   formatAddressOptions(addresses: any) :any[]{
   let res = [];
+  console.log("ADDRESSES", addresses);
   addresses.forEach( (option: any) => {
     // console.log(option);
+    let name = ''
+    name += option.address.hasOwnProperty('amenity') ? option.address.amenity + ', ' : ''
+    if (option.address.hasOwnProperty('road') && option.address.road != option.address.country){
+       name += option.address.road
+       name += option.address.hasOwnProperty('house_number') ? ' '+option.address.house_number + ', ' : ', '
+    }
+    name += option.address.hasOwnProperty('suburb') ? option.address.suburb + ', ' : ''
+    name += option.address.hasOwnProperty('town') ? option.address.town + ', ' : ''
+    name += option.address.hasOwnProperty('city') ? option.address.city + ', ' : ''
+    name += option.address.state
     res.push({
       id: option.place_id,
       type: option.class,
-      name: option.display_name,
+      name:  name,
       class: 'address',
       bbox: [
         option.boundingbox[0] +','+ option.boundingbox[2],

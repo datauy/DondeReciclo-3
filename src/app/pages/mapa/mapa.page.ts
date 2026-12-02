@@ -194,10 +194,8 @@ export class MapaPage implements OnInit {
       }
     );
     this.router.events.pipe(filter((event: Event): event is NavigationEnd => event instanceof NavigationEnd)).subscribe((event: Event) => {
-      console.log("ROUTER EVENT", event);
       if ( event instanceof NavigationEnd && event.id != this.processed_route ) {
         this.processed_route == event.id;
-        console.log("ROUTER EVENT2", event);
         this.mapaRouter(event);
       }
     });
@@ -313,6 +311,7 @@ export class MapaPage implements OnInit {
     this.map.removeZones();
     this.map.removeCustomZones();
   }
+
   activateEager() {
     this.map.mapChanges();
   }
@@ -320,7 +319,7 @@ export class MapaPage implements OnInit {
     if ( this.initDataLoaded && !this.routing ) {
       this.routing = true;
       var section = this.router.url.split('/')[1].split('?')[0];
-      if ( ['', '/', '#', 'subprograma', 'contenedores', 'contenedor', 'intro', 'residuo', 'material', 'lugar'].indexOf(section) != -1 ) {
+      if ( ['', '/', '#', 'programa', 'subprograma', 'contenedores', 'contenedor', 'intro', 'residuo', 'material', 'lugar'].indexOf(section) != -1 ) {
         if ( event != undefined ) {
           var url_arr = event.url.split('?');
           // Do not do anything if URL is unchanged
@@ -354,11 +353,20 @@ export class MapaPage implements OnInit {
             this.autoSearchItem = this.route.snapshot.params['wasteID'];
           }
           //MAP SERVICES
-          if ( this.route.snapshot.params['subsID'] != undefined && this.route.snapshot.params['subsID'].length > 0 ) {
+          if ( (this.route.snapshot.params['subsID'] != undefined && this.route.snapshot.params['subsID'].length > 0 ) || (this.route.snapshot.params['programID'] != undefined && this.route.snapshot.params['programID'].length > 0) ) {
             this.activateEager();
-            this.loadSubIds = this.route.snapshot.params['subsID'];
+            if ( this.route.snapshot.params['programID'] ) {
+              console.log("ENTRA A PROGRAM", this.route.snapshot.params['programID']);
+              //Get subprograms
+              this.api.getProgramSubs(this.route.snapshot.params['programID']).subscribe((pids) =>{
+                this.loadSubIds = pids 
+              })
+            }
+            else {
+              this.loadSubIds = this.route.snapshot.params['subsID'];
+            }
             this.api.getSubPrograms(this.loadSubIds).subscribe(
-              (subp) => {                             
+              (subp) => {               
                 this.list = 3;
                 this.zones = subp.locations;
                 this.routing = false;
@@ -443,11 +451,12 @@ export class MapaPage implements OnInit {
       if (cupertinoBrake == 'bottom') {
         this.zoneVisible = 0;
         this.map.removeZones();
-        if ( this.list == 3 && this.routing_load() ) {
+        this.map.removeCustomZones();
+        if ( this.list == 3 ) {
           this.list = 0;
           this.session.cupertinoState = 'cupertinoClosed';
           delete this.loadSubIds;
-          this.gotoLocation();
+          this.gotoLocation(true);
         }
       }
       else {
@@ -611,6 +620,8 @@ export class MapaPage implements OnInit {
   hidePane(destroy=true) {
     //Si está en sub-programa vuelvo al listado
     //this.list = 0;
+    //console.log("HIDEPANE", this.list , this.loadSubIds);
+    this.loadSubIds = '';
     this.session.showSearchItem = true;
     if ( this.zones ) {
       this.map.loadCustomZones(this.zones);
@@ -655,10 +666,8 @@ export class MapaPage implements OnInit {
       }
     }
     else if ( this.list == 3 ) {
-      this.zoneVisible = 0;
-      delete this.loadSubIds;
-      this.gotoLocation(true);
       this.servicesPane.moveToBreak('bottom');
+      this.breakPointMapCupertino('services-pane');
     }
     if ( this.infoPane.isPanePresented() && destroy ) {
       this.zoneVisible = 0;
@@ -671,22 +680,27 @@ export class MapaPage implements OnInit {
   //
   gotoLocation(load=true) {
     if ( !this.geoLocationActive ) {
-      this.geoLocationActive = true;
-      this.geo.getCurrentPosition({ enableHighAccuracy: false }).then( (resp) => {
-        this.map.setUserPosition([resp.coords.latitude, resp.coords.longitude]);
-        this.notification.closeNotificationId('noLoc');
-        this.api.getCountryByLocation(this.map.userPosition).subscribe(
-          (country) => {
-            this.session.setCountry(country, false);
-            this.geoLocationActive = false;
-            void this.loadPosition(load);
-          }
-        );
-        //this.map.flytomarker(this.map.userPosition, 15);
-      }).catch((error) => {
-        this.noLocation(load);
-        this.geoLocationActive = false;
-      });
+      this.notification.closeNotificationId('noLoc');
+      if ( this.map.userPosition ) {
+        this.loadPosition(load);
+      }
+      else {
+        this.geoLocationActive = true;
+        this.geo.getCurrentPosition({ enableHighAccuracy: false }).then( (resp) => {
+          this.map.setUserPosition([resp.coords.latitude, resp.coords.longitude]);
+          this.api.getCountryByLocation(this.map.userPosition).subscribe(
+            (country) => {
+              this.session.setCountry(country, false);
+              this.geoLocationActive = false;
+              this.loadPosition(load);
+            }
+          );
+          //this.map.flytomarker(this.map.userPosition, 15);
+        }).catch((error) => {
+          this.noLocation(load);
+          this.geoLocationActive = false;
+        });
+      }
     }
     setTimeout( () => {
       if (this.geoLocationActive ) {
@@ -743,7 +757,7 @@ export class MapaPage implements OnInit {
               //Se supone que no tiene localización activada y no ha seleccionado el país, démosle tiempo
               setTimeout( () => {
                 this.gotoLocation();
-              }, 3000);
+              }, 5000);
             }
           }
         }

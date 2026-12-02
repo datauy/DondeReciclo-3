@@ -48,6 +48,15 @@
   ion-grid h1 {
     margin-top: 0;
   }
+  h6 {
+    color: rgba(155, 155, 155, 1);
+    caret-color: rgba(155, 155, 155, 1);
+    text-decoration: none;
+    letter-spacing: 0px;
+    font-family: "sourcesanspro";
+    font-style: normal;
+    font-weight: 400;
+  }
   ion-title {
     width: 100%;
     text-align: center;
@@ -125,6 +134,20 @@
       }
       // --ripple-color	Color of the button ripple effect
       // --transition	Transition of the button
+    }
+    &.small{
+      font-size: 12px;
+      height: 32px;
+      width: max-content;
+      margin: 10px;
+      align-self: baseline;
+      --padding-bottom: 2px;
+      --padding-end: 8px;
+      --padding-start: 8px;
+      --padding-top: 2px;
+      --border-radius: 20px;
+      --background: var(--dark-sea-green);
+      --background-activated: var(--dark-sea-green);
     }
   }
   ion-checkbox{

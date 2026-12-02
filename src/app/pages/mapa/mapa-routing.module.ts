@@ -28,6 +28,10 @@ const routes: Routes = [
         component: MapaPage
       },
       {
+        path: 'programa/:programID',
+        component: MapaPage
+      },
+      {
         path: 'contenedores/:containersID',
         component: MapaPage
       },

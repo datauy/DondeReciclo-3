@@ -9,6 +9,7 @@ import { SearchItem, Dimension } from "src/app/models/basic_models.model";
 import { SessionService } from 'src/app/services/session.service';
 import { NotificationsService } from 'src/app/services/notifications.service';
 import { environment } from 'src/environments/environment';
+import { Router } from "@angular/router";
 
 declare var _paq: any
 
@@ -42,6 +43,7 @@ export class SearchComponent {
   public map: MapService,
   public session: SessionService,
   public notification: NotificationsService,
+  private router: Router,
   ) {
     this.map.autoSearch.subscribe(
       (sitem) => {
@@ -191,57 +193,61 @@ export class SearchComponent {
     this.hideSearch('dimension');
   }
   itemSelected(item) {
-    this.searchBarIonic = document.querySelector('.searchbar-input');
-    if (item.class == 'address' ) {
-      this.map.setUserPosition([item.latlng.lat, item.latlng.lng]);
-      //this.map.flyToBounds();
-      this.api.getNearbyContainers(2, this.map.userPosition)
-      .subscribe((containers) => {
-          this.map.loadMarkers(containers, true);
-      });
-      setTimeout( () => {
-        this.searchBarIonic.value = '';
-        this.hideSearch('item selected');
-      }, 200);
-    }
-    else {
-      this.session.isLoading = true;
-      let pos = null;
-      this.session.showSearchItem = true;
-      if (this.map.userPosition) {
-        pos = this.map.userPosition;
-      }
-      else {
-        let center = this.map.map.getCenter();
-        pos = [center.lat, center.lng];
-      }
-      //Trigger zone services reload
-      this.session.searchItem = item;
-      this.map.clickZone(0.0002);
-      this.api.getContainersByMaterials(item.type+"="+item.id, pos).subscribe(
-        (containers) => {
-          if (this.map.loadMarkers(containers, true) == 0){
-            let noRes = {
-              id: 'noSearch',
-              type: 'notification',
-              class: 'warnings',
-              title: 'No hay resultados para: '+item.name,
-              note: 'No hay contenedores a menos de 300 km. de su ubicación'
-            };
-            this.notification.showNotification(noRes);
-          }
-          this.searchBarIonic.value = null;
-          this.hideSearch('item selected');
-          setTimeout( () => {
-            this.session.isLoading = false;
-          }, 500);
-          //Show search
-        }
-      );
-    }
     console.log( 'SEARCH CLICKED ', item);
     //Track pin click 
     _paq.push(['trackEvent', 'Búsqueda', 'click', item.name]);
+    this.searchBarIonic = document.querySelector('.searchbar-input');
+    switch(item.class) {
+      case 'address':
+        this.map.setUserPosition([item.latlng.lat, item.latlng.lng]);
+        //this.map.flyToBounds();
+        this.api.getNearbyContainers(2, this.map.userPosition)
+        .subscribe((containers) => {
+            this.map.loadMarkers(containers, true);
+        });
+        setTimeout( () => {
+          this.searchBarIonic.value = '';
+          this.hideSearch('item selected');
+        }, 200);
+        break;
+      case 'program':
+        this.router.navigate(['/programas/'+item.id]);
+        break;
+      default:
+        this.session.isLoading = true;
+        let pos = null;
+        this.session.showSearchItem = true;
+        if (this.map.userPosition) {
+          pos = this.map.userPosition;
+        }
+        else {
+          let center = this.map.map.getCenter();
+          pos = [center.lat, center.lng];
+        }
+        //Trigger zone services reload
+        this.session.searchItem = item;
+        this.map.clickZone(0.0002);
+        this.api.getContainersByMaterials(item.type+"="+item.id, pos).subscribe(
+          (containers) => {
+            if (this.map.loadMarkers(containers, true) == 0){
+              let noRes = {
+                id: 'noSearch',
+                type: 'notification',
+                class: 'warnings',
+                title: 'No hay resultados para: '+item.name,
+                note: 'No hay contenedores a menos de 300 km. de su ubicación'
+              };
+              this.notification.showNotification(noRes);
+            }
+            this.searchBarIonic.value = null;
+            this.hideSearch('item selected');
+            setTimeout( () => {
+              this.session.isLoading = false;
+            }, 500);
+            //Show search
+          }
+        );  
+    }
   }
   //
   getItemLabel(value) {
@@ -268,42 +274,39 @@ export class SearchComponent {
   //results
   getResults(event){
     const str = event.target.value;
-    if ( this.searchAddress ) {
-      if ( str != undefined && str.length >= 3 ) {
-        this.api.getAddressLocation(str).subscribe(
-          (result) => {
-            this.searchResult = result;
+    if ( str != undefined && str.length >= 3 ) {
+      this.suggestVisibility = false;
+      this.searchResult = []
+      this.api.getAddressLocation(str).subscribe(
+        (result) => {
+          this.searchResult = this.searchResult.concat(result);
+          this.searchResult.sort!((a,b) => {return a.name.localeCompare(b.name)})
+        }
+      );
+      //if ( str != undefined && str.length >= 3 && ( this.session.searchItem == undefined || str != this.session.searchItem.name ) ) {
+      this.api.getResults(str).subscribe(
+        (result) => {
+          if ( result.length === 1 && result[0].name == "No Results" ) {
+            console.log( 'NO RESULT SEARCH ');
+            let active_dimensions = [];
+            this.dimensions.forEach( dim => {
+              if (this.session.searchDimensions.includes(dim.id) ) {
+                active_dimensions.push(dim.name);
+              }
+            });
+            //Track no result
+            _paq.push(['trackSiteSearch', str, active_dimensions.join('-'), 0]);
           }
-        );
-      }
-      else {
-        this.searchResult = [];
-      }
+          else {
+            this.searchResult = this.searchResult.concat(result);
+            this.searchResult.sort!((a,b) => {return a.name.localeCompare(b.name)})
+          }
+        }
+      );
     }
     else {
-      if ( str != undefined && str.length >= 3 && ( this.session.searchItem == undefined || str != this.session.searchItem.name ) ) {
-        this.suggestVisibility = false;
-        this.api.getResults(str).subscribe(
-          (result) => {
-            if ( result.length === 1 && result[0].name == "No Results" ) {
-              console.log( 'NO RESULT SEARCH ', this.dimensions);
-              let active_dimensions = [];
-              this.dimensions.forEach( dim => {
-                if (this.session.searchDimensions.includes(dim.id) ) {
-                  active_dimensions.push(dim.name);
-                }
-              });
-              //Track no result
-              _paq.push(['trackSiteSearch', str, active_dimensions.join('-'), 0]);
-            }
-            this.searchResult = result;
-          }
-        );
-      }
-      else {
-        this.suggestVisibility = true;
-        this.searchResult = [];
-      }
+      this.suggestVisibility = true;
+      this.searchResult = [];
     }
     return this.searchResult;
   }

@@ -73,6 +73,10 @@
         &.header {
           .title-wrapper {
             height: 100%;
+            .subtitle {
+              display: flex;
+              align-items: center;
+            }
           }
           ion-avatar {
             margin: 2px 11px 20px 0;

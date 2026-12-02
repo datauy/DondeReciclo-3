@@ -48,7 +48,9 @@
           </ion-avatar>
           <div class="title-wrapper">
             <span size="small">{{subp.city}}, {{subp.zone.name}}</span>
-            <h5>{{subp.name}}</h5>
+            <h5>
+              {{subp.name}}
+            </h5>
             <div [ngSwitch]="subp.zone.pick_up_type">
               <span *ngSwitchCase="'pick_up'">Retiro</span>
               <span *ngSwitchCase="'take_out'">Depositar</span>
@@ -68,8 +70,9 @@
           <img src="{{subprogram.program_icon}}">
         </ion-avatar>
         <div class="title-wrapper">
+          <h5>{{subprogram.program}}</h5>
           <span size="small">{{subprogram.city}}, {{subprogram.address}}</span>
-          <h5>{{subprogram.name}}</h5>
+          <h6>{{subprogram.name}}</h6>
         </div>
       </ion-item>
       <div *ngIf="subprogram !== undefined" class="scrollable-div" overflow-y="auto">
@@ -157,13 +160,20 @@
         <img src="{{container.type_icon}}">
       </div>
       <ion-item class="header" lines="full">
-        <div class="partial" [routerLink]="'/programas/'+container.program_id">
-          <ion-avatar slot="start">
+        <div class="partial">
+          <ion-avatar slot="start" [routerLink]="'/programas/'+container.program_id">
             <img src="{{container.program_icon}}">
           </ion-avatar>
           <div class="title-wrapper">
-            <span size="small">Programa</span>
-            <h5>{{container.program}}</h5>
+            <h5 [routerLink]="'/programas/'+container.program_id">{{container.program}}</h5>
+            <div class="subtitle">
+              <h6>{{container.subprogram}}</h6>
+              <ion-button
+                class="small"
+                href="/subprograma/{{container.subprogram_id}}"
+                [innerHTML]="'Ver en mapa'">
+              </ion-button>
+            </div>
           </div>
         </div>
       </ion-item>
