@@ -198,7 +198,7 @@ export class MapService {
       markersLayer.push(newMarker);
     }
     this.map.invalidateSize();
-    this.markers = L.markerClusterGroup().addLayers(markersLayer).addTo(this.map);
+    this.markers = L.markerClusterGroup({maxClusterRadius: 30}).addLayers(markersLayer).addTo(this.map);
     if ( mapBounds.length > 0 ) {
       if ( fly ) {
         this.currentBounds = mapBounds;
