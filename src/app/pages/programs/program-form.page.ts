@@ -8,6 +8,8 @@ import { AuthService } from 'src/app/services/auth.service';
 import { UtilsService } from 'src/app/services/utils.service';
 import { environment } from 'src/environments/environment';
 
+const COUNTRIES = { 1: 'Uruguay', 2: 'Colombia' };
+
 @Component({
   selector: 'app-program-form',
   templateUrl: './program-form.page.html',
@@ -16,6 +18,7 @@ import { environment } from 'src/environments/environment';
 export class ProgramFormPage implements OnInit, OnDestroy {
   form: FormGroup;
   programs: Program[] = [];
+  countries: Record<number, string> = COUNTRIES;
   tags: any[] = [];
   loadingPrograms = false;
   programsError = false;
@@ -23,7 +26,7 @@ export class ProgramFormPage implements OnInit, OnDestroy {
   fileUploadError = '';
   success = false;
   fail = false;
-  private subscriptions = new Subscription();
+  private readonly subscriptions = new Subscription();
   @ViewChild('fileInput', { static: false }) fileInput: any;
 
   readonly textFields = [
@@ -44,12 +47,12 @@ export class ProgramFormPage implements OnInit, OnDestroy {
   ];
 
   constructor(
-    private formBuilder: FormBuilder,
-    private api: ApiService,
-    private session: SessionService,
-    private auth: AuthService,
-    private utils: UtilsService,
-    private cdr: ChangeDetectorRef
+    private readonly formBuilder: FormBuilder,
+    private readonly api: ApiService,
+    private readonly session: SessionService,
+    private readonly auth: AuthService,
+    private readonly utils: UtilsService,
+    private readonly cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit() {
@@ -150,7 +153,7 @@ export class ProgramFormPage implements OnInit, OnDestroy {
     }
 
     const values = this.form.value;
-    const program = Object.assign({}, values.program);
+    const program = { ...values.program };
     this.textFields.forEach(field => {
       if (program[field.name] === '') {
         program[field.name] = null;
@@ -189,8 +192,10 @@ export class ProgramFormPage implements OnInit, OnDestroy {
     lines.push('');
 
     if (operation === 'update' && program.id) {
-      lines.push(`ID del programa: ${program.id}`);
-      lines.push('');
+      lines.push(
+        `ID del programa: ${program.id}`,
+        ''
+      );
     }
 
     this.textFields.forEach(field => {
@@ -201,16 +206,17 @@ export class ProgramFormPage implements OnInit, OnDestroy {
       }
     });
 
-    lines.push('');
-    lines.push(`País: ${program.country_id === 1 ? 'Uruguay' : program.country_id === 2 ? 'Colombia' : program.country_id}`);
+    lines.push('', `País: ${this.countries[program.country_id] || program.country_id}`);
     
     if (program.tag_id) {
       lines.push(`Categoría ID: ${program.tag_id}`);
     }
 
     if (this.uploadedFile) {
-      lines.push('');
-      lines.push(`Archivo adjunto: ${this.uploadedFile.name}`);
+      lines.push(
+        '',
+        `Archivo adjunto: ${this.uploadedFile.name}`
+      );
     }
 
     return lines.join('\n');

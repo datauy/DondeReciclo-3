@@ -59,7 +59,7 @@
       flex: 1;
       color: var(--ion-color-success-contrast);
       font-size: 14px;
-      word-break: break-word;
+      overflow-wrap: break-word;
     }
 
     ion-button {
