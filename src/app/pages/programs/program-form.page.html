@@ -47,8 +47,9 @@
             <ion-item>
               <ion-label>País *</ion-label>
               <ion-select formControlName="country_id" placeholder="Selecciona un país">
-                <ion-select-option [value]="1">Uruguay</ion-select-option>
-                <ion-select-option [value]="2">Colombia</ion-select-option>
+                <ion-select-option *ngFor="let country of countries | keyvalue" [value]="country.key">
+                  {{ country.value }}
+                </ion-select-option>
               </ion-select>
             </ion-item>
             <small class="error" *ngIf="form.get('program.country_id').touched && form.get('program.country_id').invalid">
@@ -80,10 +81,12 @@
               <div class="file-upload-section">
                 <input
                   #fileInput
+                  id="fileInput"
                   type="file"
                   accept=".xlsx,.csv"
                   (change)="onFileSelected($event)"
                   style="display: none;"
+                  aria-label="Cargar archivo con datos"
                 />
                 <ion-button expand="block" fill="outline" type="button" (click)="fileInput.click()">
                   <ion-icon name="cloud-upload" slot="start"></ion-icon>
