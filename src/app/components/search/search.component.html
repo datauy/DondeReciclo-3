@@ -50,7 +50,7 @@
       </div>
     </div>
     <app-materials-chips *ngIf="this.searchResult.length" [materials_obj]="searchResult" materials_type="search"></app-materials-chips>
-    <div *ngIf="this.searchResult.length == 0" class="no-results"><span>No hay resultados para la búsqueda</span></div>
+    <div *ngIf="this.searchResult.length == 0 && !suggestVisibility" class="no-results"><span>No hay resultados para la búsqueda</span></div>
   </div>
 </div>
 <!-- search-banner -->

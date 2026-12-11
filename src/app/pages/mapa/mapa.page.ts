@@ -356,7 +356,6 @@ export class MapaPage implements OnInit {
           if ( (this.route.snapshot.params['subsID'] != undefined && this.route.snapshot.params['subsID'].length > 0 ) || (this.route.snapshot.params['programID'] != undefined && this.route.snapshot.params['programID'].length > 0) ) {
             this.activateEager();
             if ( this.route.snapshot.params['programID'] ) {
-              console.log("ENTRA A PROGRAM", this.route.snapshot.params['programID']);
               //Get subprograms
               this.api.getProgramSubs(this.route.snapshot.params['programID']).subscribe((pids) =>{
                 this.loadSubIds = pids 
@@ -365,8 +364,9 @@ export class MapaPage implements OnInit {
             else {
               this.loadSubIds = this.route.snapshot.params['subsID'];
             }
+            
             this.api.getSubPrograms(this.loadSubIds).subscribe(
-              (subp) => {               
+              (subp) => {          
                 this.list = 3;
                 this.zones = subp.locations;
                 this.routing = false;
@@ -678,15 +678,16 @@ export class MapaPage implements OnInit {
     }, 500);
   }
   //
-  gotoLocation(load=true) {
+  gotoLocation(load=true, force=false) {
     if ( !this.geoLocationActive ) {
       this.notification.closeNotificationId('noLoc');
-      if ( this.map.userPosition ) {
+      if ( this.map.userPosition && !force) {
         this.loadPosition(load);
       }
       else {
         this.geoLocationActive = true;
         this.geo.getCurrentPosition({ enableHighAccuracy: false }).then( (resp) => {
+          this.notification.closeNotificationId('noLoc');
           this.map.setUserPosition([resp.coords.latitude, resp.coords.longitude]);
           this.api.getCountryByLocation(this.map.userPosition).subscribe(
             (country) => {
@@ -822,7 +823,7 @@ export class MapaPage implements OnInit {
   //
   geolocate() {
     this.locationLoop = 0;
-    this.gotoLocation();
+    this.gotoLocation(true, true);
   }
   //
   getAddress(lat: number, long: number) {

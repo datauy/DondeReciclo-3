@@ -55,7 +55,7 @@ export class AppComponent {
     }
     setTimeout( () => {
       this.session.isLoadingFirst = false;
-    }, 3000);
+    }, 2000);
   }
   overlayClose() {
     this.utils.showOverlay = false;

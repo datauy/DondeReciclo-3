@@ -45,7 +45,6 @@ export class LoginForm implements OnInit {
       });
     }
     this.session.isLoading = false;
-    this.session.isLoadingFirst = false;
   }
 
   login() {
