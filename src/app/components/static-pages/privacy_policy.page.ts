@@ -12,6 +12,8 @@ export class PrivacyPolicyPage implements OnInit {
     public session: SessionService,
   ) { }
 
-  ngOnInit() {}
+  ngOnInit() {
+    this.session.isLoading = false;
+  }
 
 }

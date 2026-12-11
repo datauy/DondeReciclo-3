@@ -62,6 +62,7 @@ export class ProgramsPage implements OnInit {
         }
       }
     );
+    this.session.isLoading = false;
   }
   //
   goTo(link) {

@@ -56,6 +56,7 @@ export class ContactFormComponent implements OnInit {
         }
       }
     );
+    this.session.isLoading = false;
   }
 
   goTo(link) {

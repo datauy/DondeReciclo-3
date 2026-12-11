@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { SessionService } from 'src/app/services/session.service';  
 
 @Component({
   selector: 'app-user',
@@ -7,9 +8,11 @@ import { Component, OnInit } from '@angular/core';
 })
 export class UserPage implements OnInit {
 
-  constructor() { }
+  constructor(private session: SessionService,) { }
 
   ngOnInit() {
+    this.session.isLoading = false;
+    this.session.isLoadingFirst = false;
   }
 
 }

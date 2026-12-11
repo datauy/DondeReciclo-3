@@ -15,6 +15,7 @@ export class LoginForm implements OnInit {
   public success: boolean;
   public fail: boolean;
   showPass = false;
+  private destination;
 
   constructor(
     public formBuilder: FormBuilder,
@@ -27,6 +28,10 @@ export class LoginForm implements OnInit {
   user_data: FormGroup;
 
   ngOnInit() {
+    this.destination = this.session.homeUrl
+    if ( this.route.snapshot.queryParams['destino'] ) {
+      this.destination = this.route.snapshot.queryParams['destino'];
+    }
     if ( this.auth.isLogged ) {
       this.navCtl.navigateBack('/usuario/perfil');
     }
@@ -39,6 +44,8 @@ export class LoginForm implements OnInit {
         password: ['', [Validators.required, Validators.minLength(6)]],
       });
     }
+    this.session.isLoading = false;
+    this.session.isLoadingFirst = false;
   }
 
   login() {
@@ -51,10 +58,10 @@ export class LoginForm implements OnInit {
         this.session.isLoading = false;
         if (res) {
           if (this.route.snapshot.queryParams['intro']) {
-            this.navCtl.navigateBack(this.session.homeUrl);
+            this.navCtl.navigateBack(this.destination);
           }
           else {
-            this.navCtl.navigateForward('/');
+            this.navCtl.navigateForward(this.destination);
           }
         }
         else {

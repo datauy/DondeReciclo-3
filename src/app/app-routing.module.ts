@@ -1,6 +1,8 @@
 import { NgModule} from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { NotFoundPage } from './components/static-pages/notfound.page';
+import { ProgramFormPage } from './components/program-form/program-form.page';
+import { ProgramFormGuard } from './components/program-form/program-form.guard';
 import { PrivacyPolicyPage } from './components/static-pages/privacy_policy.page';
 import { RecyclersPage } from './components/static-pages/recyclers.page';
 import { ContactFormComponent } from 'src/app/components/contact-form/contact-form.component';
@@ -37,6 +39,11 @@ const routes: Routes = [
   {
     path: 'usuario',
     loadChildren: () => import('./pages/user/user.module').then( m => m.UserPageModule)
+  },
+  {
+    path: 'datos',
+    component: ProgramFormPage,
+    canActivate: [ProgramFormGuard]
   },
   {
     path: 'privacidad',

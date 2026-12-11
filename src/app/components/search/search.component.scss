@@ -81,7 +81,21 @@
       position: absolute;
       top: 62px;
       width: 100%;
+      .no-results {
+        text-align: center;
+        height: 130px;
+        padding: 40px;
+        span {
+          color: var(--residuos-peligrosos);
+          padding: 12px;
+          width: max-content;
+          border: 1px solid;
+          text-align: center;
+          margin: 30px;
+        }
+      }
     }
+    .filters,
     #dimensions {
       display: flex;
       justify-content: center;
@@ -105,6 +119,7 @@
         padding: 6px 0.2px 7.4px 0;
         border-radius: 30px;
         border: solid 1.5px var(--vidrio);
+        width: 120px;
         ion-label {
           position: relative;
           background: none;
@@ -147,6 +162,9 @@
           }
         }
       }
+    }
+    .filters {
+      margin: 30px 0 15px 0;
     }
     .swift-buttons {
       display: inline-flex;

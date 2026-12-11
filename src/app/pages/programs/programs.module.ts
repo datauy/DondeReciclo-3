@@ -7,7 +7,6 @@ import { IonicModule } from '@ionic/angular';
 import { ProgramsPageRoutingModule } from './programs-routing.module';
 
 import { ProgramsPage } from './programs.page';
-import { ProgramFormPage } from './program-form.page';
 import { ComponentsModule } from 'src/app/components/components.module';
 
 @NgModule({
@@ -19,6 +18,6 @@ import { ComponentsModule } from 'src/app/components/components.module';
     ProgramsPageRoutingModule,
     ComponentsModule
   ],
-  declarations: [ProgramsPage, ProgramFormPage]
+  declarations: [ProgramsPage]
 })
 export class ProgramsPageModule {}

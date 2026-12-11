@@ -8,6 +8,6 @@ export class ProgramFormGuard implements CanActivate {
 
   async canActivate(): Promise<boolean | UrlTree> {
     const loggedIn = await this.auth.isLoggedIn();
-    return loggedIn ? true : this.router.parseUrl('/usuario/ingresar');
+    return loggedIn ? true : this.router.parseUrl('/usuario/ingresar?destino=/programas/datos');
   }
 }

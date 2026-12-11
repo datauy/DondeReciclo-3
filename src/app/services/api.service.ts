@@ -327,18 +327,13 @@ export class ApiService<T=any> {
    /*       Search        */
   /***********************/
   //
-  getResults(str: string){
+  getResults(str: string, filters: string){
     let params = this.params;
     params.set("q", str);
     params.set("locale", environment[this.session.country].locale);
-    return  this.request.get(environment.backend + "search?version="+environment.apiVersion+"&locale=" + environment[this.session.country].locale + "&q="+str+"&dimensions="+this.session.searchDimensions.join(',') ).pipe(map(
+    return  this.request.get(environment.backend + "search?version="+environment.apiVersion+"&locale=" + environment[this.session.country].locale + "&q="+str+"&dimensions="+this.session.searchDimensions.join(',')+'&search='+filters ).pipe(map(
       (result: any[]) => {
-        if (result.length) {
           return result;
-        }
-        else {
-          return [{name: 'No Results', class: 'none'}];
-        }
       }
     ));
   }
@@ -346,19 +341,13 @@ export class ApiService<T=any> {
   getAddressLocation(str: string) {
     return  this.request.get(environment.geocoder + "search?q="+str+','+this.session.country+'&countrycodes='+environment[this.session.country].code+'&addressdetails=1&format=json&layer=address').pipe(map(
       (result: any[]) => {
-        if (result.length) {
-          return this.formatAddressOptions(result);
-        }
-        else {
-          return [{name: 'No Results', class: 'none'}];
-        }
+        return this.formatAddressOptions(result);
       }
     ));
   }
   //
   formatAddressOptions(addresses: any) :any[]{
   let res = [];
-  console.log("ADDRESSES", addresses);
   addresses.forEach( (option: any) => {
     // console.log(option);
     let name = ''

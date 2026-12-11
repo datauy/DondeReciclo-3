@@ -15,7 +15,9 @@ export class AboutPage implements OnInit {
     private iab: InAppBrowser
   ) { }
 
-  ngOnInit() {}
+  ngOnInit() {
+    this.session.isLoading = false;
+  }
   goTo(link) {
     this.iab.create(link, '_system');
   }

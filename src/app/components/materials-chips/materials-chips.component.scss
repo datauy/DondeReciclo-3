@@ -13,7 +13,7 @@
           left: 0;
         }
         ion-label {
-          font-size: 18px;
+          font-size: 16px;
           width: calc(100% - 110px);
           word-break: break-word;
           margin: 0 auto 0 24px;
@@ -26,6 +26,9 @@
           border-radius: 16px;
           position: absolute;
           right: 0;
+        }
+        @media only screen and (max-width: 576px) {
+          width: 100%;
         }
       }
     }

@@ -76,6 +76,7 @@ export class RegisterForm implements OnInit {
       this.title = 'Crear cuenta';
       this.loadForm(predefined);
     }
+    this.session.isLoading = false;
   }
 
   editProfile() {

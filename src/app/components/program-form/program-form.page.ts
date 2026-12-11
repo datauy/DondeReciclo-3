@@ -99,6 +99,7 @@ export class ProgramFormPage implements OnInit, OnDestroy {
         this.form.get('program').patchValue(program);
       }
     }));
+    this.session.isLoading = false;
   }
 
   ngOnDestroy() {

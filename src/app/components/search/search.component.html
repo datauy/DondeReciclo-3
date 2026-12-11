@@ -10,12 +10,13 @@
     </div>
   </div>
   <div id="search-overlay" [ngClass]="searchVisibility ? 'show expand' : 'hide shrink'" >
-    <div class="swift-buttons">
-      Buscar:
-      <div class="swift-container">
-        <span [ngClass]="!searchAddress ? 'active selectable' : 'selectable'" (click)="search4address(false)">materiales</span>
-        <span [ngClass]="searchAddress ? 'active selectable' : 'selectable'" (click)="search4address(true)">direcciones</span>
-      </div>
+    <div class="filters">
+     <ion-button fill="clear"
+        *ngFor="let filter of searchFilters;"
+        [ngClass]="searchFiltersActive.includes(filter) ? 'selected' : ''"
+        (click)="toggleFilters(filter)">
+        <ion-label [innerHTML]="filter"></ion-label>
+      </ion-button>
     </div>
     <div id="dimensions">
       <ion-button fill="clear"
@@ -49,6 +50,7 @@
       </div>
     </div>
     <app-materials-chips *ngIf="this.searchResult.length" [materials_obj]="searchResult" materials_type="search"></app-materials-chips>
+    <div *ngIf="this.searchResult.length == 0" class="no-results"><span>No hay resultados para la búsqueda</span></div>
   </div>
 </div>
 <!-- search-banner -->

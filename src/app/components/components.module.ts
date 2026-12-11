@@ -12,6 +12,7 @@ import { AboutPage } from './static-pages/about.page';
 import { PrivacyPolicyPage } from './static-pages/privacy_policy.page';
 import { RecyclersPage } from './static-pages/recyclers.page';
 import { StatsPage } from './static-pages/stats.page';
+import { ProgramFormPage } from './program-form/program-form.page';
 import { ContactFormComponent } from './contact-form/contact-form.component';
 import { AccordionComponent } from './accordion/accordion.component';
 import { NotificationComponent } from './notification/notification.component';
@@ -39,6 +40,7 @@ import {MatTabsModule} from '@angular/material/tabs';
     NotFoundPage,
     AboutPage,
     PrivacyPolicyPage,
+    ProgramFormPage,
     RecyclersPage,
     StatsPage,
     ContactFormComponent,

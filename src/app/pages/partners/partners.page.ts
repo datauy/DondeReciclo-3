@@ -18,6 +18,7 @@ export class PartnersPage implements OnInit {
   ) { }
 
   ngOnInit() {
+    this.session.isLoading = false;
   }
   goTo(link) {
     this.iab.create(link, '_system');

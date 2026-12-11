@@ -75,6 +75,7 @@ export class StatsPage implements OnInit {
     if ( this.session.country != undefined ) {
       this.load_graph_data(this.session.country);
     }
+    this.session.isLoading = false;
   }
   /*ionViewDidEnter() {
     this.initiated = true;

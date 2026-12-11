@@ -29,12 +29,15 @@ export class SearchComponent {
   searchVisibility = false;
   suggestVisibility = true;
   searchString: string;
-  searchAddress = false;
+  searchFilters = ['Materiales', 'Residuos', 'Programas', 'Direcciones'];
+  searchFiltersActive = ['Materiales', 'Residuos', 'Programas', 'Direcciones'];
   searchResult = [];
   initialDataLoaded = false;
   environment = environment;
   predefinedSearch: Array<SearchItem> = [];
+
   dimensions: Array<Dimension> = [];
+  filters: Array<Dimension> = [];
   showAllDimensions = true;
   not_filter_dimensions = ['item selected', 'dimension'];
 
@@ -71,9 +74,6 @@ export class SearchComponent {
     this.session.countryChanged.subscribe(
       countryName => {
         if ( countryName != '' ) {
-          if ( this.session.country == 'Colombia' ) {
-            this.search4address(true);
-          }
           this.loadSearchDimensions()
         }
       }
@@ -150,6 +150,17 @@ export class SearchComponent {
     else {
       this.showAllDimensions = true;
     }
+  }
+  //
+  toggleFilters(name: string) {
+    console.log(this.searchFiltersActive);
+    if ( this.searchFiltersActive.indexOf(name) > -1 ) {
+      this.searchFiltersActive.splice(this.searchFiltersActive.indexOf(name), 1);
+    }
+    else {
+      this.searchFiltersActive.push(name);
+    }
+    this.getResults({ target: { value: this.searchBarIonic.value } });
   }
   dimensionsFilter() {
     if ( this.showAllDimensions ) {
@@ -266,11 +277,6 @@ export class SearchComponent {
       this.map.clickZone(0.0002);
     }
   }
-  //Selector between materials and addresses
-  search4address(isit: boolean) {
-    this.searchAddress = isit;
-    this.suggestVisibility = !isit;
-  }
   //results
   getResults(event){
     const str = event.target.value;
@@ -284,7 +290,7 @@ export class SearchComponent {
         }
       );
       //if ( str != undefined && str.length >= 3 && ( this.session.searchItem == undefined || str != this.session.searchItem.name ) ) {
-      this.api.getResults(str).subscribe(
+      this.api.getResults(str, this.searchFiltersActive.join(',')).subscribe(
         (result) => {
           if ( result.length === 1 && result[0].name == "No Results" ) {
             console.log( 'NO RESULT SEARCH ');

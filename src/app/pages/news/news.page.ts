@@ -39,6 +39,7 @@ export class NewsPage implements OnInit {
   getPage() {
     return this.api.getNewsList(this.page, environment[this.session.country].id ).pipe(map(
       (news: any) =>  {
+        this.session.isLoading = false;
         if ( Object.keys(news).length > 0 ) {
           if ( this.session.news == undefined ) {
             this.session.news = news;
@@ -56,6 +57,7 @@ export class NewsPage implements OnInit {
         else {
           return false;
         }
+        
       }
     ));
   }
